@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="frontcode/frontcode.vcxproj" Id="b8629658-3678-40ac-bdf5-76eee15d0ce5" />
+</Solution>
