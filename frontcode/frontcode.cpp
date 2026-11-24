@@ -21,6 +21,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
     //フォント
     int fontTitle = CreateFontToHandle("メイリオ", 26, 8, DX_FONTTYPE_ANTIALIASING);
+    int fontTitleB = CreateFontToHandle("メイリオ", 35, 10, DX_FONTTYPE_ANTIALIASING);
     int fontSub = CreateFontToHandle("メイリオ", 15, 2, DX_FONTTYPE_ANTIALIASING);
     int fontLabel = CreateFontToHandle("メイリオ", 14, 2, DX_FONTTYPE_ANTIALIASING);
     int fontSmall = CreateFontToHandle("メイリオ", 12, 1, DX_FONTTYPE_ANTIALIASING);
@@ -39,6 +40,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     int green = GetColor(0, 128, 0);
     int green2 = GetColor(128, 192, 128);
 
+    //ロボ画像
+    int roboHandle = LoadGraph("robo.png");
 
     //白いリング画像をメモリ上に作成
     //作りたい外半径×２＋余白
@@ -90,7 +93,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         DrawRoundRect(cardX1, cardY1, cardX2, cardY2, 12, 12, white, TRUE);
 
 
-        DrawStringToHandle(340, 65, "判定結果", black, fontTitle);
+        DrawStringToHandle(340, 65, "判定結果", black, fontTitleB);
 
         //仮
         int showResult = 1;
@@ -101,14 +104,16 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         int boxBgColor = (showResult == 1 && risk >= 81) ? pink : lightBlue; //枠内
         int boxBorderColor = (showResult == 1 && risk >= 81) ? red : blue;    //枠
 
-        DrawBox(101, 96, 699, 214, boxBgColor, TRUE);
-        DrawBox(100, 95, 700, 215, boxBorderColor, FALSE);
-        DrawBox(101, 96, 699, 214, boxBorderColor, FALSE);
-        DrawBox(102, 97, 698, 213, boxBorderColor, FALSE);
+        DrawBox(150, 110, 650, 215, boxBgColor, TRUE);
+        DrawBox(151, 110, 649, 215, boxBorderColor, FALSE);
+        DrawBox(152, 111, 648, 214, boxBorderColor, FALSE);
+        DrawBox(153, 112, 647, 213, boxBorderColor, FALSE);
+
+
 
         //危険度円座標中心（cx,cy）
-        int cx = 175;
-        int cy = 155;
+        int cx = 230;
+        int cy = 163;
 
         //欠けている部分の描写（灰色）
         SetDrawBright(200, 215, 230);
@@ -155,35 +160,39 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         {
             if (risk >= 81)
             {
-                DrawStringToHandle(230, 110, "危険度：極めて高い", black, fontTitle);
-                DrawStringToHandle(230, 155, "★★★★★", red, fontTitle);
+                DrawStringToHandle(320, 135, "危険度：極めて高い", black, fontTitle);
+                DrawStringToHandle(315, 167, "★★★★★", red, fontTitleB);
             }
             else if (risk >= 61)
             {
-                DrawStringToHandle(230, 110, "危険度：高い", black, fontTitle);
-                DrawStringToHandle(230, 155, "★★★★☆", red, fontTitle);
+                DrawStringToHandle(320, 135, "危険度：高い", black, fontTitle);
+                DrawStringToHandle(315, 167, "★★★★☆", red, fontTitleB);
             }
             else if (risk >= 41)
             {
-                DrawStringToHandle(230, 110, "危険度：普通", black, fontTitle);
-                DrawStringToHandle(230, 155, "★★★☆☆", orange, fontTitle);
+                DrawStringToHandle(320, 135, "危険度：普通", black, fontTitle);
+                DrawStringToHandle(315, 167, "★★★☆☆", orange, fontTitleB);
             }
             else if (risk >= 21)
             {
-                DrawStringToHandle(230, 110, "危険度：低い", black, fontTitle);
-                DrawStringToHandle(230, 155, "★★☆☆☆", orange, fontTitle);
+                DrawStringToHandle(320, 135, "危険度：低い", black, fontTitle);
+                DrawStringToHandle(315, 167, "★★☆☆☆", orange, fontTitleB);
             }
             else
             {
-                DrawStringToHandle(230, 110, "危険度：極めて低い", black, fontTitle);
-                DrawStringToHandle(230, 155, "★☆☆☆☆", blue, fontTitle);
+                DrawStringToHandle(320, 135, "危険度：極めて低い", black, fontTitle);
+                DrawStringToHandle(315, 167, "★☆☆☆☆", blue, fontTitleB);
             }
         }
 
+        //ロボ画像
+        DrawExtendGraph(535, 120, 610, 205, roboHandle, TRUE);
+
         //入力されたメールアドレスの表示
-        DrawStringToHandle(100, 230, "判定したメールアドレス", black, fontSub);
-        DrawBox(100, 255, 700, 290, gray, FALSE);
-        DrawBox(101, 256, 699, 289, white, TRUE);
+        DrawStringToHandle(150, 230, "判定したメールアドレス", black, fontSub);
+
+        DrawBox(150, 255, 649, 290, white, TRUE);
+        DrawBox(150, 255, 649, 290, gray, FALSE);
 
 
         SetFontSize(23);
@@ -242,6 +251,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         oldMouse = mouse;
     }
 
+    DeleteGraph(roboHandle);
     DxLib_End();
     return 0;
 }
