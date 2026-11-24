@@ -40,6 +40,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     int green = GetColor(0, 128, 0);
     int green2 = GetColor(128, 192, 128);
 
+    char email[] = "support@example.com";
+
     //ロボ画像
     int roboHandle = LoadGraph("robo.png");
 
@@ -55,16 +57,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     DrawCircleAA(40.0f, 40.0f, 34.0f, 64, GetColor(255, 255, 255), FALSE, 8.0f);
     SetDrawScreen(DX_SCREEN_BACK); // 描画先を裏画面に戻す
 
-    //キー入力
-    int emailInput = MakeKeyInput(255, TRUE, FALSE, FALSE);
-    int riskInput = MakeKeyInput(3, TRUE, FALSE, TRUE);
-
-    char email[256] = "";
-    char riskText[4] = "";
-
-
-
-    SetActiveKeyInput(emailInput);
     int oldMouse = 0;
 
     while (ProcessMessage() == 0)
@@ -95,9 +87,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
         DrawStringToHandle(340, 65, "判定結果", black, fontTitleB);
 
-        //仮
+
+        //仮%
         int showResult = 1;
-        int risk = 40;
+        int risk = 10;
 
 
         //％が81％以上ならピンク、それ以外は水色
@@ -160,8 +153,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         {
             if (risk >= 81)
             {
-                DrawStringToHandle(320, 135, "危険度：極めて高い", black, fontTitle);
-                DrawStringToHandle(315, 167, "★★★★★", red, fontTitleB);
+                DrawStringToHandle(300, 135, "危険度：極めて高い", black, fontTitle);
+                DrawStringToHandle(305, 167, "★★★★★", red, fontTitleB);
             }
             else if (risk >= 61)
             {
@@ -180,8 +173,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
             }
             else
             {
-                DrawStringToHandle(320, 135, "危険度：極めて低い", black, fontTitle);
-                DrawStringToHandle(315, 167, "★☆☆☆☆", blue, fontTitleB);
+                DrawStringToHandle(300, 135, "危険度：極めて低い", black, fontTitle);
+                DrawStringToHandle(305, 167, "★☆☆☆☆", blue, fontTitleB);
             }
         }
 
@@ -196,15 +189,17 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
 
         SetFontSize(23);
-        DrawKeyInputString(104, 260, emailInput);
-        DrawKeyInputString(110, 336, riskInput);
+
+        // 判定したメールアドレスを表示
+        DrawStringToHandle(160, 265, email, black, fontSub);
+
 
         //下のボタン
         DrawBox(300, 330, 470, 370, blue, TRUE);
-        DrawStringToHandle(340, 342, "結果を表示", white, fontSub);
+        DrawStringToHandle(350, 342, "結果を表示", white, fontSub);
 
         DrawBox(490, 330, 660, 370, blue, TRUE);
-        DrawStringToHandle(515, 342, "入力画面へ戻る", white, fontSub);
+        DrawStringToHandle(522, 342, "入力画面へ戻る", white, fontSub);
 
         //画面のクリック処理
         if (click)
