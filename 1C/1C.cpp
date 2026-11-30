@@ -1,402 +1,188 @@
+/* 画面2枚目 岡本 */
+
+#include "DxLib.h"
 #include <stdio.h>
-#include<stdlib.h>
 #include <string.h>
-#include <ctype.h>
-#include <windows.h>
 
-int main(void)
+const int WINDOW_WIDTH = 800;
+const int WINDOW_HEIGHT = 450;
+
+int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow)
 {
-	int i;   //ループカウンタ
+    ChangeWindowMode(TRUE);
+    SetGraphMode(WINDOW_WIDTH, WINDOW_HEIGHT, 32);
 
-	int len;   //URLの長さ
-	int kigou; //URL記号カウント
-	int point;//減点score
+    if (DxLib_Init() == -1)
+    {
+        return -1;
+    }
 
+    SetDrawScreen(DX_SCREEN_BACK);
+    SetMainWindowText("フィッシング詐欺判定システム");
 
-	//判定スコア
-	int score = 100;  //初期値100
-	int change = 0;   //怪しい：－10　正しい：＋10
+    // フォント
+    int fontTitle = CreateFontToHandle("メイリオ", 26, 8, DX_FONTTYPE_ANTIALIASING);
+    int fontTitleB = CreateFontToHandle("メイリオ", 35, 10, DX_FONTTYPE_ANTIALIASING);
+    int fontSub = CreateFontToHandle("メイリオ", 15, 2, DX_FONTTYPE_ANTIALIASING);
+    int fontPct = CreateFontToHandle("メイリオ", 22, 6, DX_FONTTYPE_ANTIALIASING);
 
-	//メールアドレス登録
-	char no_adrs[100][3][100] =   //怪しい
-	{
-		//該当箇所　　　理由　　　　　　　　　　　　点数
-		{ ".xyz","比較的安価に取得できる場合があり、不審なサイトに悪用されることがある。", "5" },
-		{ ".top","不審なサイトやフィッシングサイトに悪用されることがある。" , "5" },
-		{ ".site","取得しやすく、偽サイトの作成に利用される可能性がある。" , "5" },
-		{ ".online","オンラインサービスを装った偽サイトに利用される可能性がある。", "5" },
-		{ ".work","求人や仕事関係のサービスを装ったサイトに利用される可能性がある。", "5"},
-		{ ".vip","特典や会員サービスを装った偽サイトに利用される可能性がある。" , "5" },
-		{ ".info","情報提供サイトを装った不審なサイトに利用される可能性がある。", "5" },
-		{ ".cc","国別ドメインだが、一般的な用途でも利用され、不審なサイトにも悪用される可能性がある。" , "5" },
-		{ ".ml","過去に無料ドメインとして提供され、悪用された事例がある。", "5"},
-		{ ".xin",  "非常に高い悪用スコア", "20"},
-		{ ".icu",  "フィッシング登録件数が多い", "20"},
-		{ ".cfd",  "フィッシング登録件数が多い" ,"20"},
-		{ ".pro",  "悪用登録件数が10万件以上", "20"},
-		{ ".mobi", "登録数に対する悪用割合が高い", "10"},
-		{ ".live", "悪用割合が比較的高い", "10"},
-		{ ".cyou", "悪用割合が高い", "10"},
-		{ ".click","悪用割合が高い", "10"},
-		{ ".sbs",  "フィッシング登録件数が多い", "10"},
-		{ ".bond", "悪用割合が比較的高い", "5"}
-	};
-	char ok_adrs[100][2][100] = //正しい
-	{
-		//公式ドメイン
-		{ "amazon.co.jp","Amazonの日本向け公式ドメイン"},
-		{ "google.com","Googleの公式ドメイン" },
-		{ "microsoft.com","Microsoftの公式ドメイン" },
-		{ "apple.com","Appleの公式ドメイン" },
-		{ "rakuten.co.jp", "楽天の公式ドメイン" },
-		{"cr.mufg.jp","三菱UFJニコスの公式ドメイン"},
-		{ "jreast.co.jp","JR東日本の公式ドメイン" },
-		{ "kddi.com","KDDIの公式ドメイン" },
-		{ "aeon.info","イオンの公式ドメイン" },
-		{ "jcb.co.jp","JCBの公式ドメイン" },
-		{ "smbc.co.jp","三井住友銀行の公式ドメイン" },
-		{ "npa.go.jp", "警察庁の公式ドメイン" },
-		{ "att.com","AT&Tの公式ドメイン" },
-		{ "paypal.com","PayPalの公式ドメイン" },
-		{ "dhl.com","DHLの公式ドメイン" },
-		{ "facebook.com","Facebook (Meta)の公式ドメイン" },
-		{ "meta.com","Facebook (Meta)の公式ドメイン" },
-		{ "netflix.com","Netflixの公式ドメイン" }
+    // 色
+    int blue = GetColor(0, 122, 240);
+    int white = GetColor(255, 255, 255);
+    int red = GetColor(240, 30, 60);
+    int orange = GetColor(255, 140, 0);
+    int black = GetColor(30, 50, 80);
+    int lightBlue = GetColor(225, 243, 255);
+    int pink = GetColor(255, 240, 242);
+    int gray = GetColor(190, 210, 230);
 
+    // 仮の判定結果（画面連携時に置き換える）
+    char email[] = "support@example.com";
+    int risk = 40;
+    int showResult = 1;
 
+    // ロボ画像
+    int roboHandle = LoadGraph("robo.png");
 
-	};
+    // 背景リング画像を作成
+    int ringSize = 80;
+    int ringGraph = MakeScreen(ringSize, ringSize, TRUE);
 
-	char adrsANS[100]; //入力
-	printf("メールアドレスを入力してください：");
-	scanf("%s", adrsANS);
+    SetDrawScreen(ringGraph);
+    ClearDrawScreen();
+    DrawCircleAA(40.0f, 40.0f, 34.0f, 64,
+        GetColor(255, 255, 255), FALSE, 8.0f);
+    SetDrawScreen(DX_SCREEN_BACK);
 
-	//URL登録
-	char no_url[100][3][100] = //怪しい
-	{
-		//危険ワード
-		{ "login", "偽のログイン画面に誘導している可能性","20" },
-		{ "verify", "本人確認を装っている可能性","20" },
-		{ "security","セキュリティ上の問題を装っている可能性","10" },
-		{ "account", "アカウント情報を狙っている可能性","10" },
-		{ "password", "パスワードを盗もうとする可能性","20" },
-		{"confirm", "手続きの確認を装い","5" },
-		{"update","個人情報を取得しようとする可能性","5"},
-		{"urgent","緊急性を強調している","10" },
-		{"payment","クレジットカード情報などを盗もうとする可能性","10"},
-		{"authenticate","認証手続きを装っている","20" },
-		{ "authentication","認証手続きを装っている","20" },
-		{ "signin","ログイン情報を入力させる偽サイトに使われる可能性","20" },
-		{"banking","銀行を装った情報窃取に使われる可能性","10"},
-		{ "secure","セキュリティを装う表現として使われる可能性","5" },
-		{ "support","公式サポートを装う可能性","5" },
-		{ "webscr","決済サービスなどを装うURLに使われる可能性","5" },
+    int oldMouse = 0;
 
+    while (ProcessMessage() == 0)
+    {
+        int mouse = GetMouseInput();
+        int click = (mouse & MOUSE_INPUT_LEFT) && !(oldMouse & MOUSE_INPUT_LEFT);
 
+        ClearDrawScreen();
 
+        // 背景とカード
+        DrawBox(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, lightBlue, TRUE);
+        DrawRoundRect(120, 40, 680, 410, 12, 12, white, TRUE);
 
-		//短縮URL
-		{ "bit.ly", "短縮URL","10" },
-		{ "tinyurl.com","短縮URL","20"},
-		{ "t.co","短縮URL","20" },
-		{ "is.gd","短縮URL","10"},
-		{  "goo.su","短縮URL","5"},
-		{"shorturl.at","短縮URL","20"},
-		{ "T.ly","短縮URL","5" },
-		{ "rebrand.ly","短縮URL","5" },
-		{ "qrco.de","短縮URL","5" },
-		{ "cutt.ly","短縮URL","5" },
-		{ "rb.gy","短縮URL","5" },
-		{ "urlz.fr","短縮URL","5" },
-		{ "q-r.to","短縮URL","5" },
+        DrawStringToHandle(340, 65, "判定結果", black, fontTitleB);
 
-		//国コード偽装
-		{ ".ru","国＜ロシア＞フィッシングに悪用されたドメインの登録件数が多い ","10"},
-		{ ".cn","国＜中国＞フィッシングに悪用されたドメインの登録件数が多い ","10" },
-		{ ".tk","国＜トケラウ＞過去に無料ドメインとして提供され、悪用実績がある","20"},
-		{ ".ml", "国＜マリ＞過去に無料ドメインとして提供され、悪用実績がある","20"},
-		{ ".ga", "国＜ガボン＞過去に無料ドメインとして提供され、悪用実績がある","20"},
-		{ ".cf","国＜中央アフリカ＞過去に無料ドメインとして提供され、悪用#include <windows.h>
-		{ ".gq","国＜赤道ギニア＞過去に無料ドメインとして提供され、悪用実績がある", "20"},
-		{ ".us","国＜アメリカ合衆国＞フィッシングに悪用されたドメインの登録件数が多い", "10" },
-		{ ".pw","国＜パラオ＞フィッシングに悪用されたドメインの登録件数が多い", "10" },
-		{ ".co","国＜コロンビア＞フィッシングに悪用されたドメインの登録件数が多い", "10" },
-		{ ".br","国＜ブラジル＞フィッシングに悪用されたドメインの登録件数が多い", "10" }
+        // 危険度表示エリア
+        int boxBgColor = (showResult && risk >= 81) ? pink : lightBlue;
+        int boxBorderColor = (showResult && risk >= 81) ? red : blue;
 
-	};
+        DrawBox(150, 110, 650, 215, boxBgColor, TRUE);
+        DrawBox(150, 110, 650, 215, boxBorderColor, FALSE);
+        DrawBox(151, 111, 649, 214, boxBorderColor, FALSE);
+        DrawBox(152, 112, 648, 213, boxBorderColor, FALSE);
 
-	char ok_url[100][2][100] =  //正しい
-	{
-		{ "https://","正規ドメイン形式として登録済み" },
-		{ ".co.jp","正規ドメイン形式として登録済み" },
-		{ ".go.jp","正規ドメイン形式として登録済み" },
-		{".ac.jp","正規ドメイン形式として登録済み"},
-		{ ".or.jp", "正規ドメイン形式として登録済み" }
-	};
-	char urlANS[100];   //入力
-	printf("URLを入力してください：");
-	scanf("%s", urlANS);
+        // 危険度の円ゲージ
+        int cx = 230;
+        int cy = 163;
 
-	//メール本文登録
-	char no_mail[100][3][100] =    //怪しい
-	{
-		/* 急かし系（催促） */
-			{ "至急確認してください", "催促・緊急性","10"},
-			{ "24時間以内に", "催促・緊急性" ,"20"},
-			{ "最終通知", "催促・緊急性"  ,"20" },
-			{ "利用停止予告", "催促・緊急性" ,"20" },
+        SetDrawBright(200, 215, 230);
+        DrawGraph(cx - 40, cy - 40, ringGraph, TRUE);
 
-			/* アカウント系 */
-			{ "アカウントを停止します", "アカウント警告"  ,"20" },
-			{ "本人確認", "アカウント警告"  ,"20" },
-			{ "会員情報の更新", "アカウント警告" ,"10" },
-			{ "再設定", "アカウント警告" ,"10" },
-			{ "ログインして確認", "アカウント警告" ,"20" },
-			{ "異常を検知", "アカウント警告", "20" },
-			{ "不正利用", "アカウント警告", "20" },
-			{ "ロックされました", "アカウント警告", "20" },
-			{ "凍結しました", "アカウント警告", "20" },
-			{ "重要なお知らせ", "アカウント警告", "10" },
-			{ "アカウント保護", "アカウント警告", "20" },
-			{ "セキュリティ上の理由", "アカウント警告", "20" },
-			{ "お客様情報の確認", "アカウント警告", "20" },
-			{ "登録情報の更新", "アカウント警告", "20" },
+        int gaugeColor;
+        if (risk >= 61)
+        {
+            gaugeColor = red;
+            SetDrawBright(240, 30, 60);
+        }
+        else if (risk >= 21)
+        {
+            gaugeColor = orange;
+            SetDrawBright(255, 140, 0);
+        }
+        else
+        {
+            gaugeColor = blue;
+            SetDrawBright(0, 122, 240);
+        }
 
-			/* クレジットカード系 */
-			{ "カード情報の更新", "カード・決済情報"  ,"20" },
-			{ "クレジットカード番号", "カード・決済情報", "30"},
-			{ "CVV", "カード・決済情報", "30" },
-			{ "セキュリティコード", "カード・決済情報" , "30" },
-			{ "PINコード", "カード・決済情報" , "30" },
-			{ "キャッシュカード", "カード・決済情報", "30" },
-			{ "暗証番号", "認証情報", "30" },
-			{ "電子マネー購入", "カード・決済情報", "30" },
+        if (risk > 0)
+        {
+            DrawCircleGauge(cx, cy, (double)risk, ringGraph, 0.0);
+        }
 
-			/* 支払い系 */
-			{ "支払い情報", "カード・決済情報", "10" },
-			{ "お支払い方法", "カード・決済情報", "10" },
-			{ "振込先", "カード・決済情報", "20" },
-			{ "銀行口座", "カード・決済情報", "30" },
+        SetDrawBright(255, 255, 255);
 
-			/* 認証系 */
-			{ "ワンタイムパスワード", "認証情報", "30" },
-			{ "認証コード", "認証情報", "30" },
-			{ "SMS認証", "認証情報", "20" },
+        char pctStr[8];
+        sprintf_s(pctStr, sizeof(pctStr), "%d%%", risk);
+        int strWidth = GetDrawStringWidthToHandle(pctStr, (int)strlen(pctStr), fontPct);
+        DrawStringToHandle(cx - strWidth / 2, cy - 11, pctStr, gaugeColor, fontPct);
 
-			/* 配送系 */
-			{ "お荷物のお届け", "配送・宅配","10" },
-			{ "不在", "配送・宅配","10" },
-			{ "再配達", "配送・宅配" ,"10" },
-			{ "配送料のお支払い", "配送・宅配" , "30" },
-			{ "住所不備", "配送・宅配","10" },
-			{ "保管期限", "配送・宅配" ,"10" },
-			{ "受取手続き", "配送・宅配", "10" },
+        // 判定テキストと星
+        if (showResult)
+        {
+            if (risk >= 81)
+            {
+                DrawStringToHandle(300, 135, "危険度：極めて高い", black, fontTitle);
+                DrawStringToHandle(305, 167, "★★★★★", red, fontTitleB);
+            }
+            else if (risk >= 61)
+            {
+                DrawStringToHandle(320, 135, "危険度：高い", black, fontTitle);
+                DrawStringToHandle(315, 167, "★★★★☆", red, fontTitleB);
+            }
+            else if (risk >= 41)
+            {
+                DrawStringToHandle(320, 135, "危険度：普通", black, fontTitle);
+                DrawStringToHandle(315, 167, "★★★☆☆", orange, fontTitleB);
+            }
+            else if (risk >= 21)
+            {
+                DrawStringToHandle(320, 135, "危険度：低い", black, fontTitle);
+                DrawStringToHandle(315, 167, "★★☆☆☆", orange, fontTitleB);
+            }
+            else
+            {
+                DrawStringToHandle(300, 135, "危険度：極めて低い", black, fontTitle);
+                DrawStringToHandle(305, 167, "★☆☆☆☆", blue, fontTitleB);
+            }
+        }
 
-			/* 税金・公的機関系 */
-			{ "国税庁", "公的機関・税金" ,"20" },
-			{ "税関", "公的機関・税金"  ,"20" },
-			{ "差し押さえ", "公的機関・税金", "30" },
-			{ "未納", "公的機関・税金" ,"20" },
-			{ "延滞金", "公的機関・税金" ,"20" },
-			{ "確定申告", "公的機関・税金","10" },
-			{ "税務署", "公的機関・税金", "20" },
+        // ロボ画像
+        DrawExtendGraph(535, 120, 610, 205, roboHandle, TRUE);
 
-			/* ポイント・特典系 */
-			{ "当選しました", "特典・ポイント" ,"10" },
-			{ "ポイント失効", "特典・ポイント" ,"5"},
-			{ "有効期限", "特典・ポイント","5"},
-			{ "給付金", "特典・ポイント","10" },
-			{ "クーポン", "特典・ポイント", "5" },
-			{ "キャンペーン", "特典・ポイント", "5" },
-			{ "還付金", "特典・ポイント"  ,"20" },
-			{ "特典", "特典・ポイント", "5" },
-			{ "ポイント", "特典・ポイント", "5" },
-			{ "会員様限定", "特典・ポイント", "5" },
-			{ "お知らせ", "特典・ポイント", "5" },
-			{ "プレゼント", "特典・ポイント", "5" },
+        // 判定したメールアドレス（入力欄ではなく文字表示）
+        DrawStringToHandle(150, 230, "判定したメールアドレス", black, fontSub);
+        DrawBox(150, 255, 649, 290, white, TRUE);
+        DrawBox(150, 255, 649, 290, gray, FALSE);
+        DrawStringToHandle(160, 265, email, black, fontSub);
 
+        // ボタン（現時点では画面表示用）
+        DrawBox(300, 330, 470, 370, blue, TRUE);
+        DrawStringToHandle(350, 342, "結果を表示", white, fontSub);
 
-			/* 操作誘導系 */
-			{ "詳細はこちら", "操作誘導", "10" },
-			{ "下記リンク", "操作誘導", "10" },
-			{ "手続きを完了してください", "操作誘導", "10" },
-			{ "有効化", "操作誘導", "10" },
-			{ "確認をお願いいたします", "操作誘導", "10" },
-			{ "再認証", "操作誘導", "10" },
-			{ "ご対応ください", "操作誘導", "10" },
-			{ "今すぐ確認", "操作誘導", "10" }
+        DrawBox(490, 330, 660, 370, blue, TRUE);
+        DrawStringToHandle(522, 342, "入力画面へ戻る", white, fontSub);
 
-	};
-	char mailANS[100];   //入力
-	printf("メール本文を入力してください：");
-	scanf("%s", mailANS);
+        // 仮のボタン動作
+        if (click)
+        {
+            int mouseX, mouseY;
+            GetMousePoint(&mouseX, &mouseY);
 
-	//メールアドレス判定
-	i = 0;
-	while (i < 100)
-	{
-		if (no_adrs[i][0][0] == '\0')
-		{
-			i++;
-			continue;
-		}
+            if (mouseX >= 300 && mouseX <= 470 && mouseY >= 330 && mouseY <= 370)
+            {
+                showResult = 1;
+            }
+            else if (mouseX >= 490 && mouseX <= 660 && mouseY >= 330 && mouseY <= 370)
+            {
+                // 入力画面への遷移処理は、画面を接続するときに追加
+            }
+        }
 
-		//怪しい判定
-		if (strstr(adrsANS, no_adrs[i][0]) != NULL)
-		{
-			point = atoi(no_adrs[i][2]);
-			change -= point;
+        ScreenFlip();
+        oldMouse = mouse;
+    }
 
-			printf("メールアドレス：「%s」 -%d\n	理由：%s\n", no_adrs[i][0], point, no_adrs[i][1]);
-		}
-		i++;
-	}
+    DeleteGraph(ringGraph);
+    DeleteGraph(roboHandle);
+    DxLib_End();
 
-	i = 0;
-	while (i < 100)
-	{
-
-		if (ok_adrs[i][0][0] == '\0')
-		{
-			i++;
-			continue;
-		}
-
-		// 正しい判定
-		if (strstr(adrsANS, ok_adrs[i][0]) != NULL)
-		{
-			change += 10;
-
-			printf("メールアドレス：「%s」 +10\n	理由：%s\n", ok_adrs[i][0], ok_adrs[i][1]);
-		}
-
-
-		i++;
-	}
-
-
-
-	//URL判定
-	i = 0;
-	while (i < 100)
-	{
-		if (no_url[i][0][0] == '\0')
-		{
-			i++;
-			continue;
-		}
-
-		//怪しい判定
-		if (strstr(urlANS, no_url[i][0]) != NULL)
-		{
-			point = atoi(no_url[i][2]);
-			change -= point;
-
-			printf("URL：「%s」 -%d\n	理由：%s\n", no_url[i][0], point, no_url[i][1]);
-		}
-		i++;
-	}
-
-	i = 0;
-	while (i < 100)
-	{
-
-		if (ok_url[i][0][0] == '\0')
-		{
-			i++;
-			continue;
-		}
-
-		// 正しい判定
-		if (strstr(urlANS, ok_url[i][0]) != NULL)
-		{
-			change += 10;
-
-			printf("URL：「%s」 +10\n	理由：%s\n", ok_url[i][0], ok_url[i][1]);
-		}
-
-		i++;
-	}
-
-	//URL長さ
-	len = strlen(urlANS);
-	if (len > 200)
-	{
-		change -= 10;
-		printf("URLが長すぎる　-10\n");
-	}
-	else
-	{
-		change += 10;
-		printf("URLの長さに問題はありません +10\n");
-	}
-
-	//記号の数
-	kigou = 0;
-	for (i = 0; i < len; i++)
-	{
-		if (ispunct((unsigned char)urlANS[i]))
-		{
-			kigou++;
-		}
-	}
-
-	if (kigou > 10)
-	{
-		change -= 20;
-		printf("URLに記号が多い(%d個) -20\n", kigou);
-	}
-	else if (kigou > 8)
-	{
-		change -= 10;
-		printf("URLに%d個記号が含まれています -10\n", kigou);
-	}
-
-	//メール本文判定
-	i = 0;
-	while (i < 100)
-	{
-		if (no_mail[i][0][0] == '\0')
-		{
-			i++;
-			continue;
-		}
-
-		if (strstr(mailANS, no_mail[i][0]) != NULL)
-		{
-			point = atoi(no_mail[i][2]);
-			change -= point;
-
-			printf("メール本文：「%s」 -%d\n	理由：%s\n", no_mail[i][0], point, no_mail[i][1]);
-		}
-
-		i++;
-	}
-	//判定スコア表示
-	change = change / 3;
-	score = score + change;
-	printf("判定結果：%d/100\n", score);
-	if (score >= 80)
-	{
-		printf("危険度：★☆☆☆☆\n");
-	}
-	else if (score >= 60)
-	{
-		printf("危険度：★★☆☆☆\n");
-	}
-	else if (score >= 40)
-	{
-		printf("危険度：★★★☆☆\n");
-	}
-	else if (score >= 20)
-	{
-		printf("危険度：★★★★☆\n");
-	}
-	else
-	{
-		printf("危険度：★★★★★\n");
-	}
-
-	return 0;
-
+    return 0;
 }
